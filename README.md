@@ -1,6 +1,15 @@
 # My Game Pad v2.0
 
-An **ad-free, zero-tracker, zero-dependency** mobile-to-PC game controller built with pure Node.js, binary WebSockets, an installable mobile **PWA**, and a live **PC Receiver Dashboard**.
+An **ad-free, zero-tracker, zero-dependency** mobile-to-PC game controller built with pure Node.js, binary WebSockets, an installable mobile **PWA**, a native **Android WebView APK wrapper** (`android/`), and a live **PC Receiver Dashboard**.
+
+## Direct Download Android App (APK)
+
+Once pushed to GitHub, the included GitHub Actions workflow ([`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml)) automatically compiles `MyGamePad.apk` and publishes it to the **`latest`** GitHub Release:
+
+- **Direct Download Link:** `https://github.com/<YOUR-USERNAME>/<YOUR-REPO>/releases/latest/download/MyGamePad.apk`
+- **Or install as a PWA (no APK needed):** Scan the QR code on the PC Dashboard in Android Chrome and tap **Add to Home Screen**.
+
+*(Replace `<YOUR-USERNAME>/<YOUR-REPO>` with your repository slug — it updates automatically when pushed with a repo URL.)*
 
 ## What's New in v2.0
 

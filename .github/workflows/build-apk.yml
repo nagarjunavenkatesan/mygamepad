@@ -1,0 +1,57 @@
+name: Build My Game Pad APK
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Android APK
+        working-directory: android
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename APK for direct download
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/MyGamePad.apk
+          ls -lh dist/MyGamePad.apk
+
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyGamePad-APK
+          path: dist/MyGamePad.apk
+
+      - name: Publish direct-download Release APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: My Game Pad v2.0 (Latest APK)
+          body: |
+            Direct download for **My Game Pad** Android APK (`MyGamePad.apk`).
+            Ad-free • Zero trackers • Wi-Fi / Bluetooth PAN / USB support • HMAC-SHA256 secure pairing.
+          files: dist/MyGamePad.apk
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
