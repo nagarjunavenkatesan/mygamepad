@@ -360,7 +360,18 @@
       const url = $('connect-url').textContent;
       if (!url || url === '—') return;
       try {
-        await navigator.clipboard.writeText(url);
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(url);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
         showToast(`${activeMode.toUpperCase()} pairing URL copied!`);
       } catch {
         prompt('Copy pairing URL:', url);

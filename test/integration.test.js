@@ -37,6 +37,7 @@ test('end-to-end My Game Pad v2: HMAC-SHA256 auth, QR token, Bluetooth & Wi-Fi, 
     pin: '7391',
     qrTokenAuth: true,
     privateNetworkOnly: true,
+    enableDiscovery: false,
   });
   const { port } = await app.listen();
   const base = `http://127.0.0.1:${port}`;

@@ -1,4 +1,4 @@
-name: Build My Game Pad APK
+name: Build My Game Pad (Android APK + Windows PC App)
 
 on:
   push:
@@ -58,21 +58,62 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk dist/MyGamePad.apk
           ls -lh dist/MyGamePad.apk
 
-      - name: Upload APK workflow artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: MyGamePad-APK
           path: dist/MyGamePad.apk
 
-      - name: Publish direct-download Release APK
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile MyGamePad.exe Windows launcher
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/MyGamePad-Windows | Out-Null
+          & "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /out:dist/MyGamePad-Windows/MyGamePad.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll windows/MyGamePadLauncher.cs
+          Copy-Item -Recurse server, public, windows dist/MyGamePad-Windows/
+          Copy-Item Start-MyGamePad.bat, package.json, README.md dist/MyGamePad-Windows/
+          Compress-Archive -Path dist/MyGamePad-Windows/* -DestinationPath dist/MyGamePad-Windows.zip -Force
+          Get-Item dist/MyGamePad-Windows.zip | Select-Object Name, Length
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyGamePad-Windows
+          path: dist/MyGamePad-Windows.zip
+
+  publish-release:
+    needs: [ build-apk, build-windows ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: MyGamePad-APK
+          path: release-assets
+
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: MyGamePad-Windows
+          path: release-assets
+
+      - name: Publish direct-download Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: My Game Pad v2.0 (Latest APK)
+          name: My Game Pad v2.0 (Android APK + Windows PC App)
           body: |
-            Direct download for **My Game Pad** Android APK (`MyGamePad.apk`).
-            Ad-free • Zero trackers • Wi-Fi / Bluetooth PAN / USB support • HMAC-SHA256 secure pairing.
-          files: dist/MyGamePad.apk
+            Direct downloads for **My Game Pad** (Ad-free • Zero trackers • Wi-Fi Auto-Discovery • Bluetooth PAN • USB):
+            - **Android App:** `MyGamePad.apk` — automatically finds your PC on Wi-Fi (1-tap connect!)
+            - **Windows PC App:** `MyGamePad-Windows.zip` — unzip and double-click `MyGamePad.exe` (includes 1-click Firewall & USB Connect!)
+          files: |
+            release-assets/MyGamePad.apk
+            release-assets/MyGamePad-Windows.zip
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

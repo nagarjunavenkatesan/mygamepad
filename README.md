@@ -6,15 +6,21 @@
 
 An **ad-free, zero-tracker, zero-dependency** mobile-to-PC game controller built with pure Node.js, binary WebSockets, an installable mobile **PWA**, a native **Android WebView APK wrapper** (`android/`), and a live **PC Receiver Dashboard**.
 
-## Direct Download Android App (APK)
+## Direct Downloads (Android APK + Windows PC App)
 
-[![Download MyGamePad.apk](https://img.shields.io/badge/Download-MyGamePad.apk-10b981?style=for-the-badge&logo=android&logoColor=white)](https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad.apk)
+[![Download MyGamePad.apk](https://img.shields.io/badge/Android-MyGamePad.apk-10b981?style=for-the-badge&logo=android&logoColor=white)](https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad.apk)
+[![Download Windows PC App](https://img.shields.io/badge/Windows-MyGamePad--Windows.zip-f59e0b?style=for-the-badge&logo=windows&logoColor=05110e)](https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad-Windows.zip)
 
-- **Direct Download Link:** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad.apk
+- **Android App (Direct APK):** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad.apk
+- **Windows PC App (Direct ZIP):** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad-Windows.zip
 - **Releases Page:** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest
-- **Or install as a PWA (no APK needed):** Scan the QR code on the PC Dashboard in Android Chrome and tap **Add to Home Screen**.
 
-The included GitHub Actions workflow ([`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml)) automatically compiles `MyGamePad.apk` and publishes it to the **`latest`** GitHub Release on every push to `main`.
+### Easiest Setup (1-Tap Auto-Connect — Zero IP Typing!)
+1. **On Windows PC:** Download `MyGamePad-Windows.zip`, extract it, and double-click **`MyGamePad.exe`** *(or run `Start-MyGamePad.bat`)*. Click **Allow Wi-Fi Firewall** once if Windows blocks LAN connections.
+2. **On Android Phone:** Install **`MyGamePad.apk`** on the **same Wi-Fi** and open it — it automatically finds your laptop and shows a glowing **`CONNECT ▶`** card!
+3. Tap **CONNECT ▶** and start playing! *(Optional: run `windows/Create-Desktop-Shortcut.ps1` to put a shortcut on your Desktop.)*
+
+GitHub Actions ([`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml)) automatically builds both `MyGamePad.apk` and `MyGamePad-Windows.zip` and publishes them to the **`latest`** Release on every push to `main`.
 
 ## What's New in v2.0
 

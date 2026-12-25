@@ -22,6 +22,7 @@ const { listMappings, getMapping, saveMapping } = require('./mappings');
 const { generateQrSvg } = require('./qr');
 const { InputEngine } = require('./win-input');
 const { buildConnectionUrls } = require('./network');
+const { DiscoveryServer, DISCOVERY_PORT } = require('./discovery');
 const {
   generateNonce,
   generatePairingToken,
@@ -111,6 +112,8 @@ function createApp(options = {}) {
   const engine = new InputEngine();
   engine.setMode(config.driverMode);
 
+  const discovery = new DiscoveryServer(() => getServerInfo());
+
   const clients = new Set();
   const dashboards = new Set();
   const controllers = new Set();
@@ -170,6 +173,8 @@ function createApp(options = {}) {
         tlsCertAvailable: tlsInfo.available,
         rateLimitLockedIps: rateLimiter.getLockedCount(),
         tokenPreview: pairingToken.slice(0, 6) + '…',
+        discoveryPort: DISCOVERY_PORT,
+        discoveryActive: discovery.running,
       },
       driver: engine.getStatus(),
       activeMappingId: config.activeMappingId,
@@ -588,12 +593,14 @@ function createApp(options = {}) {
       server.once('error', reject);
       server.listen(config.port, config.host, () => {
         const addr = server.address();
+        if (options.enableDiscovery !== false) discovery.start();
         resolve({ port: addr.port, info: getServerInfo(addr.port) });
       });
     });
   }
 
   function close() {
+    discovery.stop();
     clearInterval(telemetryTimer);
     clearInterval(rateTimer);
     for (const c of clients) c.close(1001, 'server_shutdown');
