@@ -188,6 +188,7 @@ function createApp(options = {}) {
       invertGyro: config.invertGyro,
       pollingHz: config.pollingHz,
       stickToMouse: config.stickToMouse,
+      triggersToMouse: config.triggersToMouse,
       mouseSensitivity: config.mouseSensitivity,
       connectedControllers: controllers.size,
       maxPlayers: config.maxPlayers,

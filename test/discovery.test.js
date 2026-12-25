@@ -6,6 +6,7 @@ const dgram = require('dgram');
 const { DiscoveryServer, DISCOVERY_PORT, DISCOVERY_MAGIC } = require('../server/discovery');
 
 test('DiscoveryServer replies to UDP discovery probe with PC beacon JSON', async () => {
+  const testPort = 39891;
   const srv = new DiscoveryServer(() => ({
     host: 'TEST-LAPTOP',
     port: 37890,
@@ -15,7 +16,7 @@ test('DiscoveryServer replies to UDP discovery probe with PC beacon JSON', async
     controllerUrl: 'http://192.168.1.42:37890/controller?transport=wifi&token=abc',
     bluetoothUrl: 'http://192.168.1.42:37890/controller?transport=bluetooth&token=abc',
     usbUrl: 'http://127.0.0.1:37890/controller?transport=usb&token=abc',
-  }));
+  }), testPort);
   srv.start();
   await new Promise((r) => setTimeout(r, 100));
 
@@ -35,7 +36,7 @@ test('DiscoveryServer replies to UDP discovery probe with PC beacon JSON', async
 
       cli.bind(0, '127.0.0.1', () => {
         const probe = Buffer.from(DISCOVERY_MAGIC, 'utf8');
-        cli.send(probe, DISCOVERY_PORT, '127.0.0.1');
+        cli.send(probe, testPort, '127.0.0.1');
       });
     });
 

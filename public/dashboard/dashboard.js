@@ -97,14 +97,15 @@
     $('sel-hz').value = String(info.pollingHz || 125);
     $('chk-inv-gyro').checked = Boolean(info.invertGyro);
     $('chk-mouse').checked = Boolean(info.stickToMouse);
-    $('rng-mouse-sens').value = info.mouseSensitivity ?? 12;
-    $('mouse-sens-val').textContent = String(info.mouseSensitivity ?? 12);
+    $('chk-tr-mouse').checked = Boolean(info.triggersToMouse);
+    $('rng-mouse-sens').value = info.mouseSensitivity ?? 14;
+    $('mouse-sens-val').textContent = String(info.mouseSensitivity ?? 14);
 
     const drv = info.driver;
     if (drv.mode === 'keyboard') {
       $('driver-note').innerHTML = drv.keyboardReady
-        ? '<strong>Windows SendInput active.</strong> Inputs are injected as real keyboard/mouse actions.'
-        : `Initializing Windows SendInput bridge… ${drv.keyboardError ? escapeHtml(drv.keyboardError) : ''}`;
+        ? '<strong>Hardware Scan-Code SendInput active.</strong> Works directly in GTA V, RDR2, and DirectX games (LS=WASD, RS=Mouse Look, LT/RT=Aim/Shoot).'
+        : `Initializing Hardware Scan-Code bridge… ${drv.keyboardError ? escapeHtml(drv.keyboardError) : ''}`;
     } else if (drv.mode === 'vigem') {
       $('driver-note').textContent = drv.vigem.reason;
     } else {
@@ -415,9 +416,33 @@
         pollingHz: Number($('sel-hz').value),
         invertGyro: $('chk-inv-gyro').checked,
         stickToMouse: $('chk-mouse').checked,
+        triggersToMouse: $('chk-tr-mouse').checked,
         mouseSensitivity: Number($('rng-mouse-sens').value),
       });
     });
+
+    $('btn-preset-gtav').addEventListener('click', () => patchConfig({
+      driverMode: 'keyboard',
+      activeMappingId: 'wasd-gaming',
+      stickToMouse: true,
+      triggersToMouse: true,
+      mouseSensitivity: 14,
+      deadzone: 0.08,
+    }));
+    $('btn-preset-race').addEventListener('click', () => patchConfig({
+      driverMode: 'keyboard',
+      activeMappingId: 'racing-arrows',
+      stickToMouse: false,
+      triggersToMouse: false,
+      deadzone: 0.08,
+    }));
+    $('btn-preset-retro').addEventListener('click', () => patchConfig({
+      driverMode: 'keyboard',
+      activeMappingId: 'retro-emu',
+      stickToMouse: false,
+      triggersToMouse: false,
+      deadzone: 0.1,
+    }));
 
     $('btn-rumble-all').addEventListener('click', () => sendWs({ type: 'rumble_test', slot: 0 }));
   }

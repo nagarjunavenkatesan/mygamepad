@@ -7,8 +7,9 @@ const DISCOVERY_PORT = 37891;
 const DISCOVERY_MAGIC = 'MYGAMEPAD_DISCOVER';
 
 class DiscoveryServer {
-  constructor(getBeaconPayload) {
+  constructor(getBeaconPayload, port = DISCOVERY_PORT) {
     this.getBeaconPayload = getBeaconPayload;
+    this.port = port;
     this.socket = null;
     this.timer = null;
     this.running = false;
@@ -32,7 +33,7 @@ class DiscoveryServer {
         }
       });
 
-      sock.bind(DISCOVERY_PORT, '0.0.0.0', () => {
+      sock.bind(this.port, '0.0.0.0', () => {
         try { sock.setBroadcast(true); } catch { /* ignore */ }
         this.running = true;
         this._broadcast();
@@ -72,7 +73,7 @@ class DiscoveryServer {
     if (!this.socket) return;
     try {
       const buf = this._buildPayloadBuffer();
-      this.socket.send(buf, DISCOVERY_PORT, '255.255.255.255');
+      this.socket.send(buf, this.port, '255.255.255.255');
       // Also send to subnet broadcast addresses for stricter Wi-Fi routers
       const ifaces = os.networkInterfaces();
       for (const addrs of Object.values(ifaces)) {
@@ -81,7 +82,7 @@ class DiscoveryServer {
             const parts = a.address.split('.');
             if (parts.length === 4) {
               const subnetBcast = `${parts[0]}.${parts[1]}.${parts[2]}.255`;
-              this.socket.send(buf, DISCOVERY_PORT, subnetBcast);
+              this.socket.send(buf, this.port, subnetBcast);
             }
           }
         }

@@ -16,6 +16,8 @@ const VK_MAP = {
   LEFT: 0x25, UP: 0x26, RIGHT: 0x27, DOWN: 0x28,
 };
 
+const EXTENDED_VKS = new Set([0x25, 0x26, 0x27, 0x28]);
+
 function detectViGEmBus() {
   if (process.platform !== 'win32') {
     return { available: false, reason: 'ViGEmBus is Windows-only (Linux uses uinput).' };
@@ -30,11 +32,16 @@ function detectViGEmBus() {
   return {
     available: installed,
     reason: installed
-      ? 'ViGEmBus kernel driver detected. Pair with a native ViGEm feeder bridge for full XInput emulation.'
-      : 'ViGEmBus driver not detected. Use Keyboard/Mouse mode (built-in) or install ViGEmBus driver.',
+      ? 'ViGEmBus driver detected. Built-in Hardware Scan-Code Keyboard & Mouse mode works immediately in GTA V and all DirectX games.'
+      : 'ViGEmBus driver not detected. Built-in Hardware Scan-Code Keyboard & Mouse mode works with zero drivers in GTA V and all DirectX games.',
   };
 }
 
+/**
+ * Hardware Scan-Code Win32 SendInput bridge for DirectX / RawInput games (GTA V, RDR2, etc.).
+ * Uses MapVirtualKey(vk, 0) + KEYEVENTF_SCANCODE (0x0008) + KEYEVENTF_EXTENDEDKEY (0x0001)
+ * plus mouse relative move and left/right button clicks (for shooter aim/fire).
+ */
 const PS_SENDINPUT_SCRIPT = `
 Add-Type -TypeDefinition @"
 using System;
@@ -70,20 +77,38 @@ public static class WinInput {
   [DllImport("user32.dll", SetLastError = true)]
   public static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
 
-  public static void SendKey(ushort vk, bool down) {
+  [DllImport("user32.dll")]
+  public static extern uint MapVirtualKey(uint uCode, uint uMapType);
+
+  public static void SendKey(ushort vk, bool down, bool extended) {
+    uint scan = MapVirtualKey(vk, 0);
+    uint flags = 0x0008u; // KEYEVENTF_SCANCODE (required by GTA V / DirectX)
+    if (extended) flags |= 0x0001u; // KEYEVENTF_EXTENDEDKEY
+    if (!down) flags |= 0x0002u;    // KEYEVENTF_KEYUP
     INPUT[] inp = new INPUT[1];
-    inp[0].type = 1;
-    inp[0].U.ki.wVk = vk;
-    inp[0].U.ki.dwFlags = down ? 0u : 2u;
+    inp[0].type = 1; // INPUT_KEYBOARD
+    inp[0].U.ki.wVk = 0;
+    inp[0].U.ki.wScan = (ushort)scan;
+    inp[0].U.ki.dwFlags = flags;
     SendInput(1, inp, Marshal.SizeOf(typeof(INPUT)));
   }
 
   public static void MoveMouse(int dx, int dy) {
     INPUT[] inp = new INPUT[1];
-    inp[0].type = 0;
+    inp[0].type = 0; // INPUT_MOUSE
     inp[0].U.mi.dx = dx;
     inp[0].U.mi.dy = dy;
-    inp[0].U.mi.dwFlags = 1u;
+    inp[0].U.mi.dwFlags = 0x0001u; // MOUSEEVENTF_MOVE
+    SendInput(1, inp, Marshal.SizeOf(typeof(INPUT)));
+  }
+
+  public static void MouseButton(int btn, bool down) {
+    uint flags = btn == 0
+      ? (down ? 0x0002u : 0x0004u)  // LEFTDOWN / LEFTUP
+      : (down ? 0x0008u : 0x0010u); // RIGHTDOWN / RIGHTUP
+    INPUT[] inp = new INPUT[1];
+    inp[0].type = 0;
+    inp[0].U.mi.dwFlags = flags;
     SendInput(1, inp, Marshal.SizeOf(typeof(INPUT)));
   }
 }
@@ -91,10 +116,12 @@ public static class WinInput {
 [Console]::Out.WriteLine("READY")
 while ($null -ne ($line = [Console]::In.ReadLine())) {
   $parts = $line.Split(' ')
-  if ($parts[0] -eq 'K' -and $parts.Length -eq 3) {
-    [WinInput]::SendKey([uint16]$parts[1], $parts[2] -eq '1')
+  if ($parts[0] -eq 'K' -and $parts.Length -eq 4) {
+    [WinInput]::SendKey([uint16]$parts[1], $parts[2] -eq '1', $parts[3] -eq '1')
   } elseif ($parts[0] -eq 'M' -and $parts.Length -eq 3) {
     [WinInput]::MoveMouse([int]$parts[1], [int]$parts[2])
+  } elseif ($parts[0] -eq 'B' -and $parts.Length -eq 3) {
+    [WinInput]::MouseButton([int]$parts[1], $parts[2] -eq '1')
   } elseif ($parts[0] -eq 'Q') {
     break
   }
@@ -117,6 +144,10 @@ class InputEngine {
       packetsThisWindow: 0,
       state: { ...createNeutralState(), buttonsMap: buttonsMaskToObject(0) },
       activeKeys: new Set(),
+      mouseLeftDown: false,
+      mouseRightDown: false,
+      mouseRemX: 0,
+      mouseRemY: 0,
       lastUpdated: 0,
     }));
     this.psProc = null;
@@ -152,7 +183,6 @@ class InputEngine {
       });
       this.psProc.stderr.on('data', (d) => {
         const text = String(d).trim();
-        // Ignore PowerShell CLIXML progress envelope emitted with -EncodedCommand
         if (!text || text.startsWith('#< CLIXML') || text.includes('<Objs Version=')) return;
         this.psError = text.slice(0, 200);
       });
@@ -172,9 +202,7 @@ class InputEngine {
     try {
       this.psProc.stdin.write('Q\n');
       this.psProc.kill();
-    } catch {
-      // ignore
-    }
+    } catch { /* ignore */ }
     this.psProc = null;
     this.psReady = false;
   }
@@ -190,6 +218,10 @@ class InputEngine {
     free.latencyMs = null;
     free.packetsPerSec = 0;
     free.packetsThisWindow = 0;
+    free.mouseLeftDown = false;
+    free.mouseRightDown = false;
+    free.mouseRemX = 0;
+    free.mouseRemY = 0;
     free.state = { ...createNeutralState(), buttonsMap: buttonsMaskToObject(0) };
     free.lastUpdated = Date.now();
     return free.slot;
@@ -233,25 +265,45 @@ class InputEngine {
   _emitKeyboardDiff(slot, state, keys, config) {
     const desiredKeys = new Set();
     const bm = state.buttonsMap || buttonsMaskToObject(state.buttons);
-    const dead = Math.max(0.18, Number(config?.deadzone) || 0.08);
+    const dead = 0.15;
+    const trThreshold = Number(config?.triggerThreshold) || 0.35;
 
     for (const name of BUTTON_NAMES) {
       if (bm[name] && keys[name]) desiredKeys.add(keys[name]);
     }
-    const trThreshold = Number(config?.triggerThreshold) || 0.35;
-    if (state.lt > trThreshold && keys.LT) desiredKeys.add(keys.LT);
-    if (state.rt > trThreshold && keys.RT) desiredKeys.add(keys.RT);
 
+    if (config?.triggersToMouse) {
+      const wantLeft = state.rt > trThreshold;
+      const wantRight = state.lt > trThreshold;
+      if (wantLeft !== slot.mouseLeftDown) {
+        this._sendRaw(`B 0 ${wantLeft ? 1 : 0}\n`);
+        slot.mouseLeftDown = wantLeft;
+      }
+      if (wantRight !== slot.mouseRightDown) {
+        this._sendRaw(`B 1 ${wantRight ? 1 : 0}\n`);
+        slot.mouseRightDown = wantRight;
+      }
+    } else {
+      if (state.lt > trThreshold && keys.LT) desiredKeys.add(keys.LT);
+      if (state.rt > trThreshold && keys.RT) desiredKeys.add(keys.RT);
+    }
+
+    // Left stick (or gyro steering wheel when motion active)
     const steerX = state.motionActive ? state.gyroRoll : state.lx;
     if (steerX < -dead && keys.LSTICK_LEFT) desiredKeys.add(keys.LSTICK_LEFT);
     if (steerX > dead && keys.LSTICK_RIGHT) desiredKeys.add(keys.LSTICK_RIGHT);
     if (state.ly < -dead && keys.LSTICK_UP) desiredKeys.add(keys.LSTICK_UP);
     if (state.ly > dead && keys.LSTICK_DOWN) desiredKeys.add(keys.LSTICK_DOWN);
 
+    // Right stick: smooth mouse look with fractional sub-pixel accumulator OR digital keys
     if (config?.stickToMouse) {
       const sens = Number(config.mouseSensitivity) || 12;
-      const dx = Math.abs(state.rx) > dead ? Math.round(state.rx * sens) : 0;
-      const dy = Math.abs(state.ry) > dead ? Math.round(state.ry * sens) : 0;
+      slot.mouseRemX += Math.abs(state.rx) > 0.05 ? state.rx * sens : 0;
+      slot.mouseRemY += Math.abs(state.ry) > 0.05 ? state.ry * sens : 0;
+      const dx = Math.trunc(slot.mouseRemX);
+      const dy = Math.trunc(slot.mouseRemY);
+      slot.mouseRemX -= dx;
+      slot.mouseRemY -= dy;
       if (dx !== 0 || dy !== 0) this._sendRaw(`M ${dx} ${dy}\n`);
     } else {
       if (state.rx < -dead && keys.RSTICK_LEFT) desiredKeys.add(keys.RSTICK_LEFT);
@@ -260,17 +312,19 @@ class InputEngine {
       if (state.ry > dead && keys.RSTICK_DOWN) desiredKeys.add(keys.RSTICK_DOWN);
     }
 
+    // Release keys no longer held
     for (const key of slot.activeKeys) {
       if (!desiredKeys.has(key)) {
         const vk = VK_MAP[key];
-        if (vk) this._sendRaw(`K ${vk} 0\n`);
+        if (vk) this._sendRaw(`K ${vk} 0 ${EXTENDED_VKS.has(vk) ? 1 : 0}\n`);
         slot.activeKeys.delete(key);
       }
     }
+    // Press newly held keys with hardware scan codes
     for (const key of desiredKeys) {
       if (!slot.activeKeys.has(key)) {
         const vk = VK_MAP[key];
-        if (vk) this._sendRaw(`K ${vk} 1\n`);
+        if (vk) this._sendRaw(`K ${vk} 1 ${EXTENDED_VKS.has(vk) ? 1 : 0}\n`);
         slot.activeKeys.add(key);
       }
     }
@@ -280,17 +334,23 @@ class InputEngine {
     if (!this.psProc || !this.psProc.stdin || this.psProc.stdin.destroyed) return;
     try {
       this.psProc.stdin.write(line);
-    } catch {
-      // ignore pipe error
-    }
+    } catch { /* ignore pipe error */ }
   }
 
   _releaseSlotKeys(slot) {
     for (const key of slot.activeKeys) {
       const vk = VK_MAP[key];
-      if (vk) this._sendRaw(`K ${vk} 0\n`);
+      if (vk) this._sendRaw(`K ${vk} 0 ${EXTENDED_VKS.has(vk) ? 1 : 0}\n`);
     }
     slot.activeKeys.clear();
+    if (slot.mouseLeftDown) {
+      this._sendRaw('B 0 0\n');
+      slot.mouseLeftDown = false;
+    }
+    if (slot.mouseRightDown) {
+      this._sendRaw('B 1 0\n');
+      slot.mouseRightDown = false;
+    }
   }
 
   releaseAllKeys() {
@@ -310,6 +370,7 @@ class InputEngine {
       platform: process.platform,
       keyboardReady: this.psReady,
       keyboardError: this.psError,
+      scanCodeMode: true,
       vigem: this.vigem,
       totalPackets: this.totalPackets,
     };
@@ -340,4 +401,5 @@ module.exports = {
   InputEngine,
   detectViGEmBus,
   VK_MAP,
+  EXTENDED_VKS,
 };

@@ -20,7 +20,7 @@ const DEFAULT_CONFIG = {
   qrTokenAuth: true,
   privateNetworkOnly: true,
   useTls: false,
-  driverMode: 'monitor', // 'monitor' | 'keyboard' | 'vigem'
+  driverMode: process.platform === 'win32' ? 'keyboard' : 'monitor', // 'monitor' | 'keyboard' | 'vigem'
   activeMappingId: 'wasd-gaming',
   deadzone: 0.08,
   leftStickSensitivity: 1.0,
@@ -31,8 +31,9 @@ const DEFAULT_CONFIG = {
   gyroDeadzone: 2,
   invertGyro: false,
   pollingHz: 125,
-  stickToMouse: false,
-  mouseSensitivity: 12,
+  stickToMouse: true,
+  triggersToMouse: true,
+  mouseSensitivity: 14,
   maxPlayers: 4,
 };
 
@@ -70,6 +71,7 @@ function sanitizeConfig(next) {
   next.privateNetworkOnly = Boolean(next.privateNetworkOnly);
   next.useTls = Boolean(next.useTls);
   next.stickToMouse = Boolean(next.stickToMouse);
+  next.triggersToMouse = Boolean(next.triggersToMouse);
   next.invertGyro = Boolean(next.invertGyro);
   return next;
 }

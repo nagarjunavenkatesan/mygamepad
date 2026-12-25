@@ -180,10 +180,19 @@
               <span>Right Stick Controls Mouse</span>
               <input id="chk-mouse" type="checkbox" />
             </div>
-            <label class="field">Mouse Sensitivity (<span id="mouse-sens-val">12</span>)
-              <input id="rng-mouse-sens" type="range" min="1" max="60" step="1" value="12" />
+            <div class="toggle-line">
+              <span>LT / RT = Mouse Aim &amp; Shoot (GTA V)</span>
+              <input id="chk-tr-mouse" type="checkbox" />
+            </div>
+            <label class="field">Mouse Sensitivity (<span id="mouse-sens-val">14</span>)
+              <input id="rng-mouse-sens" type="range" min="1" max="60" step="1" value="14" />
             </label>
-            <button id="btn-save-config" class="btn btn-primary">Save & Apply All Settings</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+              <button id="btn-preset-gtav" class="btn btn-sm" type="button">GTA V Mode</button>
+              <button id="btn-preset-race" class="btn btn-sm" type="button">Racing Mode</button>
+              <button id="btn-preset-retro" class="btn btn-sm" type="button">Retro Mode</button>
+            </div>
+            <button id="btn-save-config" class="btn btn-primary">Save &amp; Apply All Settings</button>
           </div>
         </section>
       </div>
