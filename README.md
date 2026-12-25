@@ -4,12 +4,13 @@ An **ad-free, zero-tracker, zero-dependency** mobile-to-PC game controller built
 
 ## Direct Download Android App (APK)
 
-Once pushed to GitHub, the included GitHub Actions workflow ([`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml)) automatically compiles `MyGamePad.apk` and publishes it to the **`latest`** GitHub Release:
+[![Download MyGamePad.apk](https://img.shields.io/badge/Download-MyGamePad.apk-10b981?style=for-the-badge&logo=android&logoColor=white)](https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad.apk)
 
-- **Direct Download Link:** `https://github.com/<YOUR-USERNAME>/<YOUR-REPO>/releases/latest/download/MyGamePad.apk`
+- **Direct Download Link:** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad.apk
+- **Releases Page:** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest
 - **Or install as a PWA (no APK needed):** Scan the QR code on the PC Dashboard in Android Chrome and tap **Add to Home Screen**.
 
-*(Replace `<YOUR-USERNAME>/<YOUR-REPO>` with your repository slug — it updates automatically when pushed with a repo URL.)*
+The included GitHub Actions workflow ([`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml)) automatically compiles `MyGamePad.apk` and publishes it to the **`latest`** GitHub Release on every push to `main`.
 
 ## What's New in v2.0
 
