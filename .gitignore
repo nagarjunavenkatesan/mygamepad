@@ -23,4 +23,5 @@ android/local.properties
 
 # Locally built Windows launcher (published via GitHub Releases)
 MyGamePad.exe
+MyGamePadViGEm.exe
 dist/

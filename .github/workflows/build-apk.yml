@@ -82,14 +82,18 @@ jobs:
           $outDir = Join-Path $PWD "dist\MyGamePad-Windows"
           New-Item -ItemType Directory -Force -Path $payloadDir, $outDir | Out-Null
 
+          $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:exe "/out:$payloadDir\MyGamePadViGEm.exe" "windows\ViGEmXbox.cs"
+          if ($LASTEXITCODE -ne 0) { throw "ViGEm helper compile failed with exit code $LASTEXITCODE" }
+
           Copy-Item -Recurse -Force server, public, windows $payloadDir
           Copy-Item -Force Start-MyGamePad.bat, package.json, README.md $payloadDir
           [System.IO.Compression.ZipFile]::CreateFromDirectory($payloadDir, $payloadZip)
 
-          $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
           & $csc /nologo /target:winexe "/out:$outDir\MyGamePad.exe" "/resource:$payloadZip,MyGamePadPayload.zip" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "windows\MyGamePadLauncher.cs"
           if ($LASTEXITCODE -ne 0) { throw "csc.exe failed with exit code $LASTEXITCODE" }
 
+          Copy-Item -Force "$payloadDir\MyGamePadViGEm.exe" "$outDir\MyGamePadViGEm.exe"
           Copy-Item -Recurse -Force server, public, windows $outDir
           Copy-Item -Force Start-MyGamePad.bat, package.json, README.md $outDir
           $zipPath = Join-Path $PWD "dist\MyGamePad-Windows.zip"

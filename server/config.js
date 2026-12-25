@@ -20,7 +20,9 @@ const DEFAULT_CONFIG = {
   qrTokenAuth: true,
   privateNetworkOnly: true,
   useTls: false,
-  driverMode: process.platform === 'win32' ? 'keyboard' : 'monitor', // 'monitor' | 'keyboard' | 'vigem'
+  driverMode: process.platform === 'win32' && (fs.existsSync('C:\\Windows\\System32\\drivers\\ViGEmBus.sys') || fs.existsSync('C:\\Program Files\\Nefarius Software Solutions\\ViGEm Bus Driver\\ViGEmBus.sys'))
+    ? 'vigem'
+    : (process.platform === 'win32' ? 'keyboard' : 'monitor'), // 'monitor' | 'keyboard' | 'vigem'
   activeMappingId: 'wasd-gaming',
   deadzone: 0.08,
   leftStickSensitivity: 1.0,

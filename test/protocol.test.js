@@ -88,3 +88,32 @@ test('button mask round-trips all 16 bits', () => {
   const back = buttonsMaskToObject(mask);
   for (const name of Object.keys(BUTTON_BITS)) assert.equal(back[name], true);
 });
+
+test('stateToXusbReport maps buttons, triggers, and inverted Y axis for Xbox 360 XInput', () => {
+  const { stateToXusbReport, XUSB_BITS } = require('../server/win-input');
+  const rep = stateToXusbReport({
+    buttonsMap: { A: true, RB: true, UP: true, START: true },
+    lt: 0.5,
+    rt: 1.0,
+    lx: 0.5,
+    ly: -1.0, // Web UP (-1) -> XInput UP (+32767)
+    rx: -0.5,
+    ry: 1.0,  // Web DOWN (+1) -> XInput DOWN (-32767)
+    motionActive: false,
+  });
+  assert.equal(rep.wButtons, XUSB_BITS.A | XUSB_BITS.RB | XUSB_BITS.UP | XUSB_BITS.START);
+  assert.equal(rep.rt, 255);
+  assert.ok(rep.lt >= 127 && rep.lt <= 128);
+  assert.equal(rep.ly, 32767);
+  assert.equal(rep.ry, -32767);
+
+  // When gyro steering is active, gyroRoll drives analog Left Stick X
+  const gyroRep = stateToXusbReport({
+    buttonsMap: {},
+    lx: 0,
+    ly: 0,
+    gyroRoll: -0.5,
+    motionActive: true,
+  });
+  assert.ok(gyroRep.lx < -16000);
+});

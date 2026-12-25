@@ -102,14 +102,16 @@
     $('mouse-sens-val').textContent = String(info.mouseSensitivity ?? 14);
 
     const drv = info.driver;
-    if (drv.mode === 'keyboard') {
+    if (drv.mode === 'vigem') {
+      $('driver-note').innerHTML = drv.vigemReady
+        ? '<strong>Real Xbox 360 Controller (XInput) ACTIVE!</strong> GTA V, Forza, RDR2, Steam &amp; Epic detect your phone as a genuine wired Xbox 360 gamepad.'
+        : `Xbox 360 ViGEmBus status: ${escapeHtml(drv.vigemError || drv.vigem.reason)}`;
+    } else if (drv.mode === 'keyboard') {
       $('driver-note').innerHTML = drv.keyboardReady
         ? '<strong>Hardware Scan-Code SendInput active.</strong> Works directly in GTA V, RDR2, and DirectX games (LS=WASD, RS=Mouse Look, LT/RT=Aim/Shoot).'
         : `Initializing Hardware Scan-Code bridge… ${drv.keyboardError ? escapeHtml(drv.keyboardError) : ''}`;
-    } else if (drv.mode === 'vigem') {
-      $('driver-note').textContent = drv.vigem.reason;
     } else {
-      $('driver-note').textContent = 'Monitor mode displays live inputs safely. Switch to Keyboard & Mouse (SendInput) to control games.';
+      $('driver-note').textContent = 'Monitor mode displays live inputs safely. Switch to Xbox 360 Controller (ViGEmBus) to play GTA V.';
     }
 
     renderConnectionMode();
@@ -422,7 +424,7 @@
     });
 
     $('btn-preset-gtav').addEventListener('click', () => patchConfig({
-      driverMode: 'keyboard',
+      driverMode: lastInfo?.driver?.vigem?.available ? 'vigem' : 'keyboard',
       activeMappingId: 'wasd-gaming',
       stickToMouse: true,
       triggersToMouse: true,
