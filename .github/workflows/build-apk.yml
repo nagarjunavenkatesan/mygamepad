@@ -73,12 +73,20 @@ jobs:
       - name: Compile MyGamePad.exe Windows launcher
         shell: powershell
         run: |
-          New-Item -ItemType Directory -Force -Path dist/MyGamePad-Windows | Out-Null
-          & "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /out:dist/MyGamePad-Windows/MyGamePad.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll windows/MyGamePadLauncher.cs
-          Copy-Item -Recurse server, public, windows dist/MyGamePad-Windows/
-          Copy-Item Start-MyGamePad.bat, package.json, README.md dist/MyGamePad-Windows/
-          Compress-Archive -Path dist/MyGamePad-Windows/* -DestinationPath dist/MyGamePad-Windows.zip -Force
-          Get-Item dist/MyGamePad-Windows.zip | Select-Object Name, Length
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $outDir = Join-Path $PWD "dist\MyGamePad-Windows"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:winexe "/out:$outDir\MyGamePad.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll "windows\MyGamePadLauncher.cs"
+          if ($LASTEXITCODE -ne 0) { throw "csc.exe failed with exit code $LASTEXITCODE" }
+          Copy-Item -Recurse -Force server, public, windows $outDir
+          Copy-Item -Force Start-MyGamePad.bat, package.json, README.md $outDir
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zipPath = Join-Path $PWD "dist\MyGamePad-Windows.zip"
+          if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+          [System.IO.Compression.ZipFile]::CreateFromDirectory($outDir, $zipPath)
+          Get-Item $zipPath | Select-Object Name, Length
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
