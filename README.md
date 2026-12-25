@@ -6,13 +6,15 @@
 
 An **ad-free, zero-tracker, zero-dependency** mobile-to-PC game controller built with pure Node.js, binary WebSockets, an installable mobile **PWA**, a native **Android WebView APK wrapper** (`android/`), and a live **PC Receiver Dashboard**.
 
-## Direct Downloads (Android APK + Windows PC App)
+## Direct Downloads (Android APK + Windows EXE & Bundle)
 
 [![Download MyGamePad.apk](https://img.shields.io/badge/Android-MyGamePad.apk-10b981?style=for-the-badge&logo=android&logoColor=white)](https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad.apk)
-[![Download Windows PC App](https://img.shields.io/badge/Windows-MyGamePad--Windows.zip-f59e0b?style=for-the-badge&logo=windows&logoColor=05110e)](https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad-Windows.zip)
+[![Download MyGamePad.exe](https://img.shields.io/badge/Windows-MyGamePad.exe-34d399?style=for-the-badge&logo=windows&logoColor=05110e)](https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad.exe)
+[![Download Windows PC Bundle](https://img.shields.io/badge/Windows-MyGamePad--Windows.zip-f59e0b?style=for-the-badge&logo=windows&logoColor=05110e)](https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad-Windows.zip)
 
 - **Android App (Direct APK):** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad.apk
-- **Windows PC App (Direct ZIP):** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad-Windows.zip
+- **Windows Launcher (Direct EXE):** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad.exe *(keep next to `server/` & `public/`)*
+- **Windows PC App (Full Bundle ZIP):** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad-Windows.zip
 - **Releases Page:** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest
 
 ### Easiest Setup (1-Tap Auto-Connect — Zero IP Typing!)

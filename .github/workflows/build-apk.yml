@@ -86,13 +86,16 @@ jobs:
           $zipPath = Join-Path $PWD "dist\MyGamePad-Windows.zip"
           if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
           [System.IO.Compression.ZipFile]::CreateFromDirectory($outDir, $zipPath)
-          Get-Item $zipPath | Select-Object Name, Length
+          Copy-Item -Force "$outDir\MyGamePad.exe" "dist\MyGamePad.exe"
+          Get-Item "dist\MyGamePad-Windows.zip", "dist\MyGamePad.exe" | Select-Object Name, Length
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
           name: MyGamePad-Windows
-          path: dist/MyGamePad-Windows.zip
+          path: |
+            dist/MyGamePad-Windows.zip
+            dist/MyGamePad.exe
 
   publish-release:
     needs: [ build-apk, build-windows ]
@@ -118,10 +121,12 @@ jobs:
           body: |
             Direct downloads for **My Game Pad** (Ad-free • Zero trackers • Wi-Fi Auto-Discovery • Bluetooth PAN • USB):
             - **Android App:** `MyGamePad.apk` — automatically finds your PC on Wi-Fi (1-tap connect!)
-            - **Windows PC App:** `MyGamePad-Windows.zip` — unzip and double-click `MyGamePad.exe` (includes 1-click Firewall & USB Connect!)
+            - **Windows PC App (Full Bundle):** `MyGamePad-Windows.zip` — unzip and double-click `MyGamePad.exe` (includes 1-click Firewall & USB Connect!)
+            - **Windows Launcher Only:** `MyGamePad.exe` — place in the same folder as `server/` and `public/`
           files: |
             release-assets/MyGamePad.apk
             release-assets/MyGamePad-Windows.zip
+            release-assets/MyGamePad.exe
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
