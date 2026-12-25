@@ -1,30 +1,171 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0d221c"/>
+    <!-- Deep Obsidian Emerald Background -->
+    <radialGradient id="bgRad" cx="50%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#11382e"/>
+      <stop offset="48%" stop-color="#081c17"/>
+      <stop offset="100%" stop-color="#030908"/>
+    </radialGradient>
+
+    <radialGradient id="amberAura" cx="78%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="emeraldAura" cx="24%" cy="76%" r="52%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Primary Brand Gradient -->
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6ee7b7"/>
+      <stop offset="38%" stop-color="#10b981"/>
+      <stop offset="72%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+
+    <linearGradient id="arcGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="50%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+
+    <!-- Sculpted Controller Body Gradient -->
+    <linearGradient id="bodyGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#1b4338"/>
+      <stop offset="38%" stop-color="#0e2620"/>
+      <stop offset="100%" stop-color="#06120f"/>
+    </linearGradient>
+
+    <linearGradient id="glossGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="gripShade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d231d"/>
       <stop offset="100%" stop-color="#040b09"/>
     </linearGradient>
-    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#34d399"/>
-      <stop offset="55%" stop-color="#14b8a6"/>
-      <stop offset="100%" stop-color="#f59e0b"/>
+
+    <linearGradient id="dpadGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
     </linearGradient>
-    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="2.5" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+
+    <!-- Filters for Crisp Studio Glow -->
+    <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
     </filter>
+
+    <filter id="bodyShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#000000" flood-opacity="0.65"/>
+    </filter>
+
+    <filter id="btnGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <clipPath id="bodyClip">
+      <path d="M148 188h216c46 0 79 34 89 80l17 82c10 47-22 86-64 86-26 0-49-13-66-35l-27-35c-7-9-17-14-28-14h-58c-11 0-21 5-28 14l-27 35c-17 22-40 35-66 35-42 0-74-39-64-86l17-82c10-46 43-80 89-80z"/>
+    </clipPath>
   </defs>
-  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
-  <circle cx="64" cy="64" r="52" fill="none" stroke="url(#neon)" stroke-width="1.6" opacity="0.28"/>
-  <path d="M35 46h58c13 0 21 10 23 23l3 18c2 11-6 20-16 20-6 0-12-3-16-8l-8-10H49l-8 10c-4 5-10 8-16 8-10 0-18-9-16-20l3-18c2-13 10-23 23-23z"
-        fill="#0f2922" stroke="url(#neon)" stroke-width="4.5" stroke-linejoin="round" filter="url(#glow)"/>
-  <rect x="33" y="61" width="8" height="22" rx="3" fill="#ecfdf5"/>
-  <rect x="26" y="68" width="22" height="8" rx="3" fill="#ecfdf5"/>
-  <circle cx="88" cy="62" r="4.8" fill="#fbbf24"/>
-  <circle cx="88" cy="80" r="4.8" fill="#34d399"/>
-  <circle cx="79" cy="71" r="4.8" fill="#2dd4bf"/>
-  <circle cx="97" cy="71" r="4.8" fill="#fb7185"/>
-  <circle cx="53" cy="78" r="6.5" fill="#06120f" stroke="#34d399" stroke-width="3"/>
-  <path d="M55 34a14 14 0 0 1 18 0" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
-  <path d="M49 27a22 22 0 0 1 30 0" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+
+  <!-- Full-bleed dark esports backdrop (Android adaptive-mask safe) -->
+  <rect width="512" height="512" rx="108" fill="url(#bgRad)"/>
+  <rect width="512" height="512" rx="108" fill="url(#amberAura)"/>
+  <rect width="512" height="512" rx="108" fill="url(#emeraldAura)"/>
+
+  <!-- Precision Subtle Outer Tech Rings -->
+  <circle cx="256" cy="256" r="218" fill="none" stroke="url(#rimGrad)" stroke-width="2" opacity="0.22"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="14 18" opacity="0.22"/>
+
+  <!-- Corner Tech Ticks -->
+  <path d="M72 138v-24h24M440 138v-24h-24M72 374v24h24M440 374v24h-24"
+        fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" opacity="0.25"/>
+
+  <!-- Wireless Signal Crown (Triple Graduated Arcs) -->
+  <g fill="none" stroke-linecap="round" filter="url(#softGlow)">
+    <path d="M214 152a56 56 0 0 1 84 0" stroke="#34d399" stroke-width="11"/>
+    <path d="M188 125a92 92 0 0 1 136 0" stroke="#2dd4bf" stroke-width="10" opacity="0.85"/>
+    <path d="M164 98a128 128 0 0 1 184 0" stroke="url(#arcGrad)" stroke-width="9" opacity="0.65"/>
+  </g>
+  <circle cx="256" cy="170" r="7" fill="#fbbf24" filter="url(#btnGlow)"/>
+
+  <!-- Trigger Shoulders Behind Body -->
+  <rect x="116" y="170" width="76" height="26" rx="13" fill="#0d2a22" stroke="#34d399" stroke-width="3" opacity="0.85"/>
+  <rect x="320" y="170" width="76" height="26" rx="13" fill="#0d2a22" stroke="#f59e0b" stroke-width="3" opacity="0.85"/>
+
+  <!-- Main Sculpted Controller Body -->
+  <g filter="url(#bodyShadow)">
+    <path d="M148 188h216c46 0 79 34 89 80l17 82c10 47-22 86-64 86-26 0-49-13-66-35l-27-35c-7-9-17-14-28-14h-58c-11 0-21 5-28 14l-27 35c-17 22-40 35-66 35-42 0-74-39-64-86l17-82c10-46 43-80 89-80z"
+          fill="url(#bodyGrad)"/>
+
+    <!-- Glossy Top Highlight Clipped Inside Body -->
+    <g clip-path="url(#bodyClip)">
+      <ellipse cx="256" cy="186" rx="190" ry="74" fill="url(#glossGrad)"/>
+      <path d="M40 300 Q120 318 175 440 L30 440 Z" fill="url(#gripShade)" opacity="0.5"/>
+      <path d="M472 300 Q392 318 337 440 L482 440 Z" fill="url(#gripShade)" opacity="0.5"/>
+      <!-- Inner Bridge Accent Line -->
+      <path d="M204 202h104" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" opacity="0.35"/>
+    </g>
+
+    <!-- Crisp Brand Gradient Outer Rim -->
+    <path d="M148 188h216c46 0 79 34 89 80l17 82c10 47-22 86-64 86-26 0-49-13-66-35l-27-35c-7-9-17-14-28-14h-58c-11 0-21 5-28 14l-27 35c-17 22-40 35-66 35-42 0-74-39-64-86l17-82c10-46 43-80 89-80z"
+          fill="none" stroke="url(#rimGrad)" stroke-width="9" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Center Emblem Button (Power / Home) -->
+  <circle cx="256" cy="242" r="18" fill="#05110e" stroke="url(#rimGrad)" stroke-width="3.5"/>
+  <path d="M249 239a9 9 0 1 0 14 0" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+  <line x1="256" y1="232" x2="256" y2="241" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Left Precision D-Pad -->
+  <g transform="translate(154,274)">
+    <circle cx="0" cy="0" r="44" fill="#05110e" opacity="0.65"/>
+    <circle cx="0" cy="0" r="42" fill="none" stroke="#10b981" stroke-width="2" opacity="0.35"/>
+    <rect x="-13" y="-34" width="26" height="68" rx="7" fill="url(#dpadGrad)"/>
+    <rect x="-34" y="-13" width="68" height="26" rx="7" fill="url(#dpadGrad)"/>
+    <circle cx="0" cy="0" r="9" fill="#0f2922" opacity="0.72"/>
+  </g>
+
+  <!-- Left Analog Stick Well (Lower Inner) -->
+  <g transform="translate(216,324)">
+    <circle cx="0" cy="0" r="29" fill="#040c0a" stroke="#1e4d41" stroke-width="2.5"/>
+    <circle cx="0" cy="0" r="20" fill="#0d2620" stroke="#34d399" stroke-width="4" filter="url(#btnGlow)"/>
+    <circle cx="0" cy="0" r="8" fill="#061411"/>
+  </g>
+
+  <!-- Right Analog Stick Well (Lower Inner) -->
+  <g transform="translate(296,324)">
+    <circle cx="0" cy="0" r="29" fill="#040c0a" stroke="#1e4d41" stroke-width="2.5"/>
+    <circle cx="0" cy="0" r="20" fill="#0d2620" stroke="#f59e0b" stroke-width="4" filter="url(#btnGlow)"/>
+    <circle cx="0" cy="0" r="8" fill="#061411"/>
+  </g>
+
+  <!-- Right Jewel Face Buttons (ABXY) -->
+  <g transform="translate(358,274)">
+    <circle cx="0" cy="0" r="44" fill="#05110e" opacity="0.65"/>
+    <circle cx="0" cy="0" r="42" fill="none" stroke="#f59e0b" stroke-width="2" opacity="0.32"/>
+    <!-- Y (Top - Gold) -->
+    <circle cx="0" cy="-27" r="13.5" fill="#fbbf24" filter="url(#btnGlow)"/>
+    <circle cx="-4" cy="-31" r="4" fill="#fffbeb" opacity="0.55"/>
+    <!-- A (Bottom - Emerald) -->
+    <circle cx="0" cy="27" r="13.5" fill="#34d399" filter="url(#btnGlow)"/>
+    <circle cx="-4" cy="23" r="4" fill="#ecfdf5" opacity="0.55"/>
+    <!-- X (Left - Teal) -->
+    <circle cx="-27" cy="0" r="13.5" fill="#2dd4bf" filter="url(#btnGlow)"/>
+    <circle cx="-31" cy="-4" r="4" fill="#f0fdfa" opacity="0.55"/>
+    <!-- B (Right - Coral) -->
+    <circle cx="27" cy="0" r="13.5" fill="#fb7185" filter="url(#btnGlow)"/>
+    <circle cx="23" cy="-4" r="4" fill="#fff1f2" opacity="0.55"/>
+  </g>
 </svg>

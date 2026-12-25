@@ -1,4 +1,8 @@
-# My Game Pad v2.0
+<p align="center">
+  <img src="public/icon.svg" alt="My Game Pad Logo" width="128" height="128" />
+</p>
+
+<h1 align="center">My Game Pad v2.0</h1>
 
 An **ad-free, zero-tracker, zero-dependency** mobile-to-PC game controller built with pure Node.js, binary WebSockets, an installable mobile **PWA**, a native **Android WebView APK wrapper** (`android/`), and a live **PC Receiver Dashboard**.
 
