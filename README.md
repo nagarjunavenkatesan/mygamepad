@@ -13,7 +13,7 @@ An **ad-free, zero-tracker, zero-dependency** mobile-to-PC game controller built
 [![Download Windows PC Bundle](https://img.shields.io/badge/Windows-MyGamePad--Windows.zip-f59e0b?style=for-the-badge&logo=windows&logoColor=05110e)](https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad-Windows.zip)
 
 - **Android App (Direct APK):** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad.apk
-- **Windows Launcher (Direct EXE):** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad.exe *(keep next to `server/` & `public/`)*
+- **Windows App (Standalone EXE — Recommended!):** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad.exe *(self-contained, works anywhere!)*
 - **Windows PC App (Full Bundle ZIP):** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest/download/MyGamePad-Windows.zip
 - **Releases Page:** https://github.com/nagarjunavenkatesan/mygamepad/releases/latest
 

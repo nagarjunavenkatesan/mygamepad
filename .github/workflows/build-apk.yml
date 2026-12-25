@@ -70,19 +70,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Compile MyGamePad.exe Windows launcher
+      - name: Compile self-contained MyGamePad.exe and Windows bundle
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
           $ProgressPreference = 'SilentlyContinue'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+          $payloadDir = Join-Path $PWD "dist\payload"
+          $payloadZip = Join-Path $PWD "dist\MyGamePadPayload.zip"
           $outDir = Join-Path $PWD "dist\MyGamePad-Windows"
-          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          New-Item -ItemType Directory -Force -Path $payloadDir, $outDir | Out-Null
+
+          Copy-Item -Recurse -Force server, public, windows $payloadDir
+          Copy-Item -Force Start-MyGamePad.bat, package.json, README.md $payloadDir
+          [System.IO.Compression.ZipFile]::CreateFromDirectory($payloadDir, $payloadZip)
+
           $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-          & $csc /nologo /target:winexe "/out:$outDir\MyGamePad.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll "windows\MyGamePadLauncher.cs"
+          & $csc /nologo /target:winexe "/out:$outDir\MyGamePad.exe" "/resource:$payloadZip,MyGamePadPayload.zip" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "windows\MyGamePadLauncher.cs"
           if ($LASTEXITCODE -ne 0) { throw "csc.exe failed with exit code $LASTEXITCODE" }
+
           Copy-Item -Recurse -Force server, public, windows $outDir
           Copy-Item -Force Start-MyGamePad.bat, package.json, README.md $outDir
-          Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zipPath = Join-Path $PWD "dist\MyGamePad-Windows.zip"
           if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
           [System.IO.Compression.ZipFile]::CreateFromDirectory($outDir, $zipPath)

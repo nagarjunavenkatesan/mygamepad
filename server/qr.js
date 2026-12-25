@@ -272,7 +272,7 @@ function applyFormatInfo(mat, maskId) {
   for (let i = 0; i <= 5; i++) setModule(mat, 5 - i, 8, getBit(5 - i), true);
 
   for (let i = 0; i < 8; i++) setModule(mat, 8, s - 1 - i, getBit(i), true);
-  for (let i = 0; i < 7; i++) setModule(mat, s - 7 + i, 8, getBit(14 - i), true);
+  for (let i = 0; i < 7; i++) setModule(mat, s - 1 - i, 8, getBit(14 - i), true);
 }
 
 function penaltyScore(modules) {
@@ -370,7 +370,7 @@ function generateQrMatrix(text) {
 }
 
 function generateQrSvg(text, options = {}) {
-  const margin = Number.isFinite(options.margin) ? options.margin : 3;
+  const margin = Number.isFinite(options.margin) ? options.margin : 4;
   const fg = options.fg || '#0f172a';
   const bg = options.bg || '#ffffff';
   const sizePx = Number.isFinite(options.sizePx) ? options.sizePx : 220;
