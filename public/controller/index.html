@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" data-theme="emerald">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>My Game Pad</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/shared/style.css" />
+  <link rel="stylesheet" href="/controller/controller.css" />
+</head>
+<body>
+  <div id="app">
+    <div class="pad-watermark" aria-hidden="true">
+      <img src="/icon.svg" alt="" />
+      <div>My Game Pad</div>
+    </div>
+    <div id="pad-canvas" aria-label="Touch gamepad surface"></div>
+
+    <!-- Compact Top HUD -->
+    <div class="hud-bar">
+      <span id="conn-pill" class="pill warn"><span class="dot"></span><span id="conn-text">Offline</span></span>
+      <span id="slot-pill" class="pill accent hidden">P1</span>
+      <span id="auth-pill" class="pill ok hidden">SEC</span>
+      <span id="rtt-stat" class="hud-stat">-- ms</span>
+      <button id="btn-motion" class="hud-btn" title="Toggle gyroscope steering wheel">Gyro</button>
+      <button id="btn-edit" class="hud-btn" title="Customize button layout">Edit</button>
+      <button id="btn-fullscreen" class="hud-btn" title="Fullscreen landscape">Full</button>
+      <button id="btn-menu" class="hud-btn" title="Open settings menu">Menu</button>
+    </div>
+
+    <!-- Layout Editor Inspector -->
+    <div id="editor-inspector" class="inspector-panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong id="insp-title">Select a control</strong>
+        <button id="btn-insp-delete" class="btn btn-danger btn-sm">Del</button>
+      </div>
+      <div class="inspector-grid">
+        <label>Label<input id="insp-label" class="input" type="text" maxlength="14" /></label>
+        <label>Input
+          <select id="insp-input" class="select">
+            <option>A</option><option>B</option><option>X</option><option>Y</option>
+            <option>LB</option><option>RB</option><option>LT</option><option>RT</option>
+            <option>BACK</option><option>START</option><option>GUIDE</option>
+            <option>LS</option><option>RS</option>
+            <option>UP</option><option>DOWN</option><option>LEFT</option><option>RIGHT</option>
+            <option>LSTICK</option><option>RSTICK</option><option>DPAD</option><option>WHEEL</option>
+          </select>
+        </label>
+        <label>Shape
+          <select id="insp-shape" class="select">
+            <option value="circle">Circle</option>
+            <option value="rounded">Rounded</option>
+            <option value="pill">Pill</option>
+            <option value="square">Square</option>
+          </select>
+        </label>
+        <label>Color<input id="insp-color" class="input" type="color" style="height:34px;padding:2px;" /></label>
+        <label>Width %<input id="insp-w" class="input" type="number" min="4" max="42" step="0.5" /></label>
+        <label>Height %<input id="insp-h" class="input" type="number" min="4" max="65" step="0.5" /></label>
+      </div>
+      <label>Opacity <span id="insp-op-val">0.90</span>
+        <input id="insp-opacity" type="range" min="0.25" max="1" step="0.05" style="width:100%;" />
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;">
+        <input id="insp-snap" type="checkbox" checked /> Snap to grid (1%)
+      </label>
+    </div>
+
+    <!-- Layout Editor Bottom Toolbar -->
+    <div id="editor-bar" class="editor-bar hidden">
+      <input id="editor-name" class="input" style="width:155px;" placeholder="Layout name" />
+      <select id="editor-add-type" class="select" style="width:110px;">
+        <option value="button">+ Button</option>
+        <option value="trigger">+ Trigger</option>
+        <option value="stick">+ Stick</option>
+        <option value="dpad">+ D-Pad</option>
+        <option value="wheel">+ Wheel</option>
+      </select>
+      <button id="btn-add-ctrl" class="btn btn-sm">Add</button>
+      <button id="btn-undo" class="btn btn-sm">Undo</button>
+      <button id="btn-redo" class="btn btn-sm">Redo</button>
+      <button id="btn-save-layout" class="btn btn-primary btn-sm">Save</button>
+      <button id="btn-exit-edit" class="btn btn-sm">Done</button>
+    </div>
+
+    <!-- Settings / Layouts Drawer -->
+    <aside id="drawer" class="drawer hidden">
+      <div class="drawer-header">
+        <strong>My Game Pad Settings</strong>
+        <button id="btn-close-drawer" class="btn btn-sm">Close</button>
+      </div>
+      <div class="drawer-body">
+        <div class="rotate-hint">Rotate your phone to landscape for the best experience.</div>
+
+        <div>
+          <p class="section-title">UI Theme Color</p>
+          <div class="theme-row">
+            <button class="theme-chip active" data-theme="emerald">Emerald</button>
+            <button class="theme-chip" data-theme="crimson">Crimson</button>
+            <button class="theme-chip" data-theme="gold">Gold</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="section-title">Sensitivity & Size</p>
+          <div class="setting-row">
+            <span>Stick Sensitivity (<span id="stick-sens-val">1.0</span>x)</span>
+            <input id="rng-stick-sens" type="range" min="0.4" max="2.2" step="0.1" value="1.0" />
+          </div>
+          <div class="setting-row">
+            <span>Button Scale (<span id="scale-val">1.00</span>x)</span>
+            <input id="rng-scale" type="range" min="0.75" max="1.25" step="0.05" value="1.0" />
+          </div>
+          <div class="setting-row">
+            <span>Invert Right Stick Y</span>
+            <input id="chk-invert-ry" type="checkbox" />
+          </div>
+          <div class="setting-row">
+            <span>Haptic Vibration</span>
+            <input id="chk-haptics" type="checkbox" checked />
+          </div>
+        </div>
+
+        <div>
+          <p class="section-title">Motion / Steering Wheel</p>
+          <div class="setting-row">
+            <span>Enable Gyro Steering</span>
+            <input id="chk-gyro" type="checkbox" />
+          </div>
+          <div class="setting-row">
+            <span>Gyro Sens (<span id="gyro-sens-val">1.6</span>x)</span>
+            <input id="rng-gyro-sens" type="range" min="0.5" max="4.0" step="0.1" value="1.6" />
+          </div>
+          <div class="setting-row">
+            <span>Gyro Deadzone (<span id="gyro-dz-val">2</span>°)</span>
+            <input id="rng-gyro-dz" type="range" min="0" max="15" step="1" value="2" />
+          </div>
+          <div class="setting-row">
+            <span>Invert Steering</span>
+            <input id="chk-inv-gyro" type="checkbox" />
+          </div>
+          <button id="btn-gyro-zero" class="btn btn-sm" style="width:100%;">Recenter Steering Angle</button>
+        </div>
+
+        <div>
+          <p class="section-title">Layouts</p>
+          <div id="layout-list"></div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button id="btn-share-layout" class="btn btn-sm" style="flex:1;">Copy Share Link</button>
+            <button id="btn-import-open" class="btn btn-sm" style="flex:1;">Import Code</button>
+          </div>
+          <div id="import-box" class="hidden" style="margin-top:8px;display:flex;gap:6px;">
+            <input id="import-code" class="input" placeholder="Paste share code" />
+            <button id="btn-import-do" class="btn btn-primary btn-sm">Load</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="section-title">Physical Controller Forwarding</p>
+          <div class="setting-row">
+            <span>Forward Attached Gamepad</span>
+            <input id="chk-forward" type="checkbox" />
+          </div>
+          <div id="forward-status" class="pill" style="width:100%;justify-content:center;">No physical gamepad detected</div>
+        </div>
+
+        <div>
+          <p class="section-title">Connection & Privacy</p>
+          <div class="pill ok" style="width:100%;justify-content:center;margin-bottom:8px;">Ad-Free • Zero Trackers • HMAC Auth</div>
+          <button id="btn-reconnect" class="btn btn-sm" style="width:100%;">Change Connection / PIN</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Secure Pairing Modal -->
+    <div id="pair-modal" class="modal-backdrop">
+      <div class="card modal-card">
+        <h2>
+          <img src="/icon.svg" alt="" width="34" height="34" />
+          My Game Pad
+        </h2>
+        <p style="margin:0;font-size:13px;color:var(--text-muted);">
+          Ad-free secure connection to your laptop using HMAC-SHA256 challenge pairing over Wi-Fi, Bluetooth PAN, or USB.
+        </p>
+        <div class="rotate-hint">Tip: Rotate to landscape after connecting.</div>
+        <label style="font-size:12px;">Device Name
+          <input id="pair-name" class="input" type="text" placeholder="My Phone" maxlength="36" />
+        </label>
+        <label style="font-size:12px;">Connection Type
+          <select id="pair-transport" class="select">
+            <option value="wifi">Wi-Fi (Local Network)</option>
+            <option value="bluetooth">Bluetooth (PAN / Tethering)</option>
+            <option value="usb">USB (ADB Reverse Tunnel)</option>
+          </select>
+        </label>
+        <label style="font-size:12px;">Pairing PIN (encrypted with HMAC-SHA256)
+          <input id="pair-pin" class="input" type="text" inputmode="numeric" maxlength="6" placeholder="Optional unless enabled on PC" />
+        </label>
+        <div id="pair-token-note" class="pill ok hidden">QR Pairing Token Ready</div>
+        <div id="pair-error" class="pill danger hidden"></div>
+        <button id="btn-connect" class="btn btn-primary" style="width:100%;padding:11px;">Connect Securely</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="/shared/protocol-client.js"></script>
+  <script src="/shared/crypto-client.js"></script>
+  <script src="/controller/forwarding.js"></script>
+  <script src="/controller/editor.js"></script>
+  <script src="/controller/controller.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "My Game Pad",
+  "short_name": "My Game Pad",
+  "description": "Ad-free, secure Wi-Fi, Bluetooth, and USB game controller for laptop/PC with sensitivity tuning, custom layouts, and motion steering.",
+  "start_url": "/controller",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#06100e",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

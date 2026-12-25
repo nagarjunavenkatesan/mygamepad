@@ -1,0 +1,15 @@
+{
+  "name": "my-game-pad",
+  "version": "2.0.0",
+  "description": "My Game Pad — ad-free, secure Wi-Fi / Bluetooth / USB mobile gamepad controller PWA + Windows PC receiver with live graphics, custom themes, sensitivity tuning, and layout editor.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js",
+    "usb": "adb reverse tcp:37890 tcp:37890 && echo USB reverse tunnel ready: open http://127.0.0.1:37890/controller?transport=usb"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

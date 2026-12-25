@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en" data-theme="emerald">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Game Pad — PC Receiver</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/shared/style.css" />
+  <link rel="stylesheet" href="/dashboard/dashboard.css" />
+</head>
+<body>
+  <div class="dash-shell">
+    <!-- Hero Banner with custom wireless graphics -->
+    <header class="hero-banner">
+      <svg class="hero-bg-art" viewBox="0 0 340 120" aria-hidden="true">
+        <path d="M20 95 Q110 10 210 60 T335 25" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M10 110 Q120 35 230 80 T340 45" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
+        <circle cx="110" cy="40" r="24" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="250" cy="64" r="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 5"/>
+      </svg>
+
+      <div class="brand">
+        <img src="/icon.svg" alt="My Game Pad" width="48" height="48" />
+        <div>
+          <h1>My Game Pad</h1>
+          <div class="brand-sub" id="host-sub">Connecting to secure receiver…</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="theme-switcher" title="Switch UI Theme">
+          <button class="theme-dot active" data-theme="emerald" title="Cyber Emerald"></button>
+          <button class="theme-dot" data-theme="crimson" title="Crimson Carbon"></button>
+          <button class="theme-dot" data-theme="gold" title="Solar Gold"></button>
+        </div>
+        <span class="pill ok">Ad-Free</span>
+        <span id="status-pill" class="pill warn"><span class="dot"></span><span id="status-text">Offline</span></span>
+        <span id="driver-pill" class="pill accent">MONITOR</span>
+        <span id="pkt-pill" class="pill">0 pkts</span>
+        <a class="btn btn-primary btn-sm" href="/controller" target="_blank" rel="noopener">Open Test Pad</a>
+      </div>
+    </header>
+
+    <main class="grid-main">
+      <!-- Left Column: Pairing (Wi-Fi / Bluetooth / USB) + Security + Sensitivity Settings -->
+      <div class="stack">
+        <section class="card panel">
+          <div class="panel-head">
+            <h2>Connect Phone ↔ Laptop</h2>
+            <span id="net-badge" class="pill accent">Wi-Fi</span>
+          </div>
+
+          <div class="mode-tabs">
+            <button class="mode-tab active" data-mode="wifi">Wi-Fi</button>
+            <button class="mode-tab" data-mode="bluetooth">Bluetooth</button>
+            <button class="mode-tab" data-mode="usb">USB</button>
+          </div>
+
+          <!-- Animated Topology Graphic -->
+          <div class="link-art">
+            <svg width="100%" height="44" viewBox="0 0 320 44" aria-hidden="true">
+              <rect x="8" y="8" width="44" height="28" rx="6" fill="rgba(16,185,129,0.16)" stroke="var(--accent-bright)" stroke-width="1.8"/>
+              <circle cx="30" cy="22" r="4" fill="var(--accent-bright)"/>
+              <line x1="58" y1="22" x2="128" y2="22" stroke="var(--accent-bright)" stroke-width="2.2" class="link-dash"/>
+              <rect x="130" y="9" width="60" height="26" rx="13" fill="rgba(245,158,11,0.18)" stroke="var(--accent-2)" stroke-width="1.8"/>
+              <text x="160" y="26" text-anchor="middle" fill="var(--text)" font-size="9.5" font-weight="800" id="topo-label">SECURE</text>
+              <line x1="192" y1="22" x2="262" y2="22" stroke="var(--accent-2)" stroke-width="2.2" class="link-dash"/>
+              <rect x="266" y="7" width="46" height="24" rx="4" fill="rgba(16,185,129,0.16)" stroke="var(--accent-bright)" stroke-width="1.8"/>
+              <line x1="258" y1="35" x2="320" y2="35" stroke="var(--accent-bright)" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <div class="qr-box">
+            <div class="qr-frame">
+              <img id="qr-img" src="/api/qr?mode=wifi" alt="Scan to connect phone" />
+            </div>
+            <div class="url-row">
+              <div class="url-code" id="connect-url">—</div>
+              <button class="btn btn-sm" id="btn-copy-url">Copy</button>
+            </div>
+          </div>
+          <div id="mode-hint" class="hint-box" style="margin-top:10px;">
+            Keep your phone and laptop on the same Wi-Fi network, then scan the QR code.
+          </div>
+        </section>
+
+        <!-- Security Center -->
+        <section class="card panel">
+          <div class="panel-head">
+            <h2>Secure Network Shield</h2>
+            <span class="pill ok">0 Ads • 0 Trackers</span>
+          </div>
+          <div class="sec-grid">
+            <div class="sec-badge"><span>PIN Auth</span><strong id="sec-pin-mode">HMAC-SHA256</strong></div>
+            <div class="sec-badge"><span>QR Token</span><strong id="sec-token-prev">—</strong></div>
+            <div class="sec-badge"><span>Transport</span><strong id="sec-tls">LAN / Ready</strong></div>
+            <div class="sec-badge"><span>Locked IPs</span><strong id="sec-locked">0</strong></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="toggle-line">
+              <span>Require PIN (Zero-Plaintext HMAC)</span>
+              <input id="chk-pin" type="checkbox" />
+            </div>
+            <div class="url-row">
+              <input id="inp-pin" class="input" type="text" maxlength="6" placeholder="4821" style="font-family:var(--mono);" />
+              <button class="btn btn-sm" id="btn-save-pin">Set PIN</button>
+            </div>
+            <div class="toggle-line">
+              <span>Private LAN / Bluetooth / USB Only</span>
+              <input id="chk-private" type="checkbox" checked />
+            </div>
+            <div class="toggle-line">
+              <span>Embed Secure QR Pairing Token</span>
+              <input id="chk-qr-token" type="checkbox" checked />
+            </div>
+            <button id="btn-rotate-token" class="btn btn-sm">Rotate Pairing Token</button>
+          </div>
+        </section>
+
+        <!-- Sensitivity & Driver Settings -->
+        <section class="card panel">
+          <div class="panel-head">
+            <h2>Sensitivity, Driver & Tuning</h2>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <label class="field">Output Mode
+              <select id="sel-driver" class="select">
+                <option value="monitor">Monitor Only (Live Visualizer)</option>
+                <option value="keyboard">Windows Keyboard & Mouse (SendInput)</option>
+                <option value="vigem">ViGEmBus (Virtual Xbox Detection)</option>
+              </select>
+            </label>
+            <div id="driver-note" class="hint-box">Checking driver status…</div>
+
+            <label class="field">Keyboard Mapping Profile
+              <select id="sel-mapping" class="select"></select>
+            </label>
+
+            <div class="form-grid">
+              <label class="field">Left Stick Sens (<span id="ls-sens-val">1.00</span>x)
+                <input id="rng-ls-sens" type="range" min="0.3" max="2.5" step="0.05" value="1.0" />
+              </label>
+              <label class="field">Right Stick Sens (<span id="rs-sens-val">1.00</span>x)
+                <input id="rng-rs-sens" type="range" min="0.3" max="2.5" step="0.05" value="1.0" />
+              </label>
+              <label class="field">Stick Deadzone (<span id="dz-val">0.08</span>)
+                <input id="rng-dz" type="range" min="0" max="0.4" step="0.01" value="0.08" />
+              </label>
+              <label class="field">Trigger Threshold (<span id="tr-val">0.35</span>)
+                <input id="rng-tr" type="range" min="0.1" max="0.9" step="0.05" value="0.35" />
+              </label>
+              <label class="field">Gyro Sens (<span id="gyro-sens-val">1.6</span>x)
+                <input id="rng-gyro-sens" type="range" min="0.5" max="4.0" step="0.1" value="1.6" />
+              </label>
+              <label class="field">Gyro Deadzone (<span id="gyro-dz-val">2</span>°)
+                <input id="rng-gyro-dz" type="range" min="0" max="15" step="1" value="2" />
+              </label>
+              <label class="field">Response Curve
+                <select id="sel-curve" class="select">
+                  <option value="linear">Linear (Balanced)</option>
+                  <option value="smooth">Smooth (Precision Aim)</option>
+                  <option value="aggressive">Aggressive (Fast Turn)</option>
+                </select>
+              </label>
+              <label class="field">Polling Rate
+                <select id="sel-hz" class="select">
+                  <option value="60">60 Hz</option>
+                  <option value="100">100 Hz</option>
+                  <option value="125">125 Hz</option>
+                  <option value="200">200 Hz</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="toggle-line">
+              <span>Invert Gyro Steering</span>
+              <input id="chk-inv-gyro" type="checkbox" />
+            </div>
+            <div class="toggle-line">
+              <span>Right Stick Controls Mouse</span>
+              <input id="chk-mouse" type="checkbox" />
+            </div>
+            <label class="field">Mouse Sensitivity (<span id="mouse-sens-val">12</span>)
+              <input id="rng-mouse-sens" type="range" min="1" max="60" step="1" value="12" />
+            </label>
+            <button id="btn-save-config" class="btn btn-primary">Save & Apply All Settings</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Players, Live Visualizer + Graph, Activity Log -->
+      <div class="stack">
+        <section class="card panel">
+          <div class="panel-head">
+            <h2>Connected Players (1–4)</h2>
+            <button class="btn btn-sm" id="btn-rumble-all">Rumble All</button>
+          </div>
+          <div id="slots-grid" class="slots-grid"></div>
+        </section>
+
+        <section class="card panel">
+          <div class="panel-head">
+            <h2>Live Controller Input (<span id="viz-slot-label">Player 1</span>)</h2>
+            <span id="viz-badges" class="pill">Idle</span>
+          </div>
+          <div class="viz-wrap">
+            <svg class="viz-svg" viewBox="0 0 560 280" aria-label="Live gamepad state visualizer">
+              <defs>
+                <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#132622"/>
+                  <stop offset="100%" stop-color="#081210"/>
+                </linearGradient>
+              </defs>
+              <rect x="75" y="14" width="90" height="22" rx="11" class="viz-btn" id="v-lt-box"/>
+              <text x="120" y="29" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">LT</text>
+              <rect x="395" y="14" width="90" height="22" rx="11" class="viz-btn" id="v-rt-box"/>
+              <text x="440" y="29" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">RT</text>
+
+              <rect x="65" y="42" width="110" height="20" rx="10" class="viz-btn" id="v-LB"/>
+              <text x="120" y="56" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">LB</text>
+              <rect x="385" y="42" width="110" height="20" rx="10" class="viz-btn" id="v-RB"/>
+              <text x="440" y="56" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">RB</text>
+
+              <path d="M110 68h340c40 0 68 32 76 74l12 68c8 40-20 62-56 62-22 0-42-12-56-30l-28-36H162l-28 36c-14 18-34 30-56 30-36 0-64-22-56-62l12-68c8-42 36-74 76-74z"
+                    fill="url(#bodyGrad)" stroke="var(--accent-bright)" stroke-width="2.4" opacity="0.96"/>
+
+              <rect x="218" y="114" width="34" height="18" rx="9" class="viz-btn" id="v-BACK"/>
+              <circle cx="280" cy="112" r="19" class="viz-btn" id="v-GUIDE"/>
+              <text x="280" y="116" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="900">MP</text>
+              <rect x="308" y="114" width="34" height="18" rx="9" class="viz-btn" id="v-START"/>
+
+              <circle cx="145" cy="138" r="36" fill="rgba(2,8,6,0.75)" stroke="var(--border-strong)" stroke-width="1.8"/>
+              <circle cx="145" cy="138" r="15" class="viz-btn" id="v-ls-dot"/>
+
+              <rect x="192" y="176" width="24" height="22" rx="4" class="viz-btn" id="v-UP"/>
+              <rect x="192" y="218" width="24" height="22" rx="4" class="viz-btn" id="v-DOWN"/>
+              <rect x="170" y="198" width="24" height="22" rx="4" class="viz-btn" id="v-LEFT"/>
+              <rect x="214" y="198" width="24" height="22" rx="4" class="viz-btn" id="v-RIGHT"/>
+              <rect x="192" y="198" width="24" height="22" fill="#0d1e1a"/>
+
+              <circle cx="348" cy="204" r="34" fill="rgba(2,8,6,0.75)" stroke="var(--border-strong)" stroke-width="1.8"/>
+              <circle cx="348" cy="204" r="14" class="viz-btn" id="v-rs-dot"/>
+
+              <circle cx="424" cy="108" r="15" class="viz-btn viz-btn-y" id="v-Y"/>
+              <text x="424" y="113" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800">Y</text>
+              <circle cx="390" cy="138" r="15" class="viz-btn viz-btn-x" id="v-X"/>
+              <text x="390" y="143" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800">X</text>
+              <circle cx="458" cy="138" r="15" class="viz-btn viz-btn-b" id="v-B"/>
+              <text x="458" y="143" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800">B</text>
+              <circle cx="424" cy="168" r="15" class="viz-btn viz-btn-a" id="v-A"/>
+              <text x="424" y="173" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800">A</text>
+            </svg>
+
+            <div class="axes-bar-grid">
+              <div class="axis-box">
+                <div>LT <span id="lt-val">0%</span> / RT <span id="rt-val">0%</span></div>
+                <div class="meter"><div id="lt-bar" class="meter-fill"></div></div>
+                <div class="meter"><div id="rt-bar" class="meter-fill"></div></div>
+              </div>
+              <div class="axis-box">
+                <div>LS: <span id="ls-val">0.00, 0.00</span></div>
+                <div style="margin-top:6px;">RS: <span id="rs-val">0.00, 0.00</span></div>
+              </div>
+              <div class="axis-box">
+                <div>Gyro Roll: <span id="gyro-val">0°</span></div>
+                <div class="meter"><div id="gyro-bar" class="meter-fill"></div></div>
+              </div>
+            </div>
+
+            <!-- Real-time Latency & Packet Rate Chart -->
+            <div class="graph-box">
+              <div class="graph-head">
+                <span>Live Signal Monitor (Hz / RTT ms)</span>
+                <span id="graph-readout">0 Hz • — ms</span>
+              </div>
+              <canvas id="telemetry-chart" width="600" height="76"></canvas>
+            </div>
+
+            <div style="width:100%;">
+              <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Active Emitted Keys (Keyboard Mode)</div>
+              <div id="active-keys" class="key-chip-list"><span style="font-size:12px;color:var(--text-muted);">None</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card panel">
+          <div class="panel-head">
+            <h2>Activity & Security Log</h2>
+          </div>
+          <div id="event-log" class="event-log"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/dashboard/dashboard.js"></script>
+</body>
+</html>
