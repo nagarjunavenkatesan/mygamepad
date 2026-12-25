@@ -1,6 +1,7 @@
 package com.mygamepad.app;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.Uri;
@@ -18,9 +19,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
-
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends Activity {
     private static final String PREFS = "my_game_pad_prefs";
     private static final String KEY_URL = "last_url";
     private static final String DEFAULT_URL = "http://127.0.0.1:37890/controller?transport=usb";

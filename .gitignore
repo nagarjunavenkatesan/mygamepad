@@ -14,3 +14,9 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Android / Gradle build caches
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
